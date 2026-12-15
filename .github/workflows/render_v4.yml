@@ -1,10 +1,10 @@
-name: Cringe Empire v10 Locked Cinema 1-Min Preview (60fps)
+name: Cringe Empire v12 Exact Nitish Rajput Reference 1-Min (60fps)
 
 on:
   workflow_dispatch:
 
 jobs:
-  render-v10-locked-cinema:
+  render-v12-exact-nitish:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -28,9 +28,9 @@ jobs:
             playwright install chromium
           fi
 
-      - name: Download & Assemble v10 Locked Cinema Assets
+      - name: Download & Assemble v12 Exact Nitish Rajput Reference Assets
         run: |
-          mkdir -p v10_root/EARSHOT_FOLEY_SFX v10_root/clips v10_out k07_tmp k08_tmp k09_tmp
+          mkdir -p v12_root/EARSHOT_FOLEY_SFX v12_root/clips v12_out k07_tmp k08_tmp k09_tmp
 
           dl() {
             local fid="$1"
@@ -40,47 +40,47 @@ jobs:
 
           # Core Studio + Cutouts + VO_00A
           dl 1G-NMGKQQ3SsAkGCZTQ5pexa2M_Jzk-ee v7_part1.zip
-          unzip -o -q v7_part1.zip -d v10_root
+          unzip -o -q v7_part1.zip -d v12_root
 
-          # v10 Delta (Zero-Clipping Script + Kinetic Opener + Live Subtitles + Audible BGM/SFX + VFX)
-          dl 13NRkISPu4-Ad-M8ZFIQ-KCsw3PZHp0JV v10_delta.zip
-          unzip -o -q v10_delta.zip -d v10_root
+          # v12 Delta (Exact Nitish Rajput Reference Script + Crimson Poster + Noir Cash + Broadcast VOs)
+          dl 1n0ZU-Qm8MaGLuxDRgZh5DjLRzSjTv6Qf v12_delta.zip
+          unzip -o -q v12_delta.zip -d v12_root
 
           # Earshot SFX + Portraits + 2 Lyria Scores
           dl 1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG k07.zip
           unzip -o -q k07.zip -d k07_tmp
-          find k07_tmp -type f -name "*.jpg" -exec cp {} v10_root/ \;
-          find k07_tmp -type f -name "*.wav" -exec cp {} v10_root/EARSHOT_FOLEY_SFX/ \;
+          find k07_tmp -type f -name "*.jpg" -exec cp {} v12_root/ \;
+          find k07_tmp -type f -name "*.wav" -exec cp {} v12_root/EARSHOT_FOLEY_SFX/ \;
 
           dl 1sIK3eY9Qh7gPN6gv4jpTW-xKf_u-0-7t k08.zip
           unzip -o -q k08.zip -d k08_tmp
-          find k08_tmp -type f -name "*.mp3" -exec cp {} v10_root/ \;
+          find k08_tmp -type f -name "*.mp3" -exec cp {} v12_root/ \;
 
           dl 1g31cqSJErAekSgEpFAsevxx4V6MA81qq k09.zip
           unzip -o -q k09.zip -d k09_tmp
-          find k09_tmp -type f -name "*.mp3" -exec cp {} v10_root/ \;
+          find k09_tmp -type f -name "*.mp3" -exec cp {} v12_root/ \;
 
           # 7 Real HD Kannada Creator Footage Clips
-          dl 1o4C9FmZh8Xu0ivBwQ7cs4j3dmMju4QN- v10_root/clips/sam_views.mp4 || true
-          dl 16NrK6gVntR_9YSLv_nK-2Xl7pe4J8lDx v10_root/clips/shravan_6cars.mp4 || true
-          dl 16waKhIrJXeOBlsyYXEIqFmWdonq0qz29 v10_root/clips/drbro_satyameva.mp4 || true
-          dl 17wFLrj-SYz_ur0F53c98HeYBVJmuZKUD v10_root/clips/dhootha_bogus.mp4 || true
-          dl 1YGSOtyhxQpvq7TY0du8wTvbwQWJ8a0Wi v10_root/clips/varun_prank.mp4 || true
-          dl 1Ra-IEWMQ6avjrkzYzjehe7xw4EhCgdcY v10_root/clips/nikhil_3phones.mp4 || true
-          dl 1U2h8lmFh4FWGzQbtQrOPDxtsFJJbPxOK v10_root/clips/smr_parents.mp4 || true
+          dl 1o4C9FmZh8Xu0ivBwQ7cs4j3dmMju4QN- v12_root/clips/sam_views.mp4 || true
+          dl 16NrK6gVntR_9YSLv_nK-2Xl7pe4J8lDx v12_root/clips/shravan_6cars.mp4 || true
+          dl 16waKhIrJXeOBlsyYXEIqFmWdonq0qz29 v12_root/clips/drbro_satyameva.mp4 || true
+          dl 17wFLrj-SYz_ur0F53c98HeYBVJmuZKUD v12_root/clips/dhootha_bogus.mp4 || true
+          dl 1YGSOtyhxQpvq7TY0du8wTvbwQWJ8a0Wi v12_root/clips/varun_prank.mp4 || true
+          dl 1Ra-IEWMQ6avjrkzYzjehe7xw4EhCgdcY v12_root/clips/nikhil_3phones.mp4 || true
+          dl 1U2h8lmFh4FWGzQbtQrOPDxtsFJJbPxOK v12_root/clips/smr_parents.mp4 || true
 
-          echo "=== Verified v10_root files ==="
-          ls -lh v10_root/
-          ls -lh v10_root/EARSHOT_FOLEY_SFX/
+          echo "=== Verified v12_root files ==="
+          ls -lh v12_root/
+          ls -lh v12_root/broll_clean/
 
-      - name: Render v10 Locked Cinema 1-Min Preview (1080p 60fps)
+      - name: Render v12 Exact Nitish Rajput 1-Min Sample (1080p 60fps)
         run: |
-          python3 v10_root/master_render_v10_LOCKED_CINEMA.py v10_root v10_out/Cringe_Empire_v10_LOCKED_CINEMA_1MIN.mp4
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate -of default=noprint_wrappers=1 v10_out/Cringe_Empire_v10_LOCKED_CINEMA_1MIN.mp4
+          python3 v12_root/master_render_v12_EXACT_NITISH_REF.py v12_root v12_out/Cringe_Empire_v12_EXACT_NITISH_1MIN.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate -of default=noprint_wrappers=1 v12_out/Cringe_Empire_v12_EXACT_NITISH_1MIN.mp4
 
-      - name: Upload v10 Locked Cinema Artifact
+      - name: Upload v12 Exact Nitish Rajput Sample Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cringe_Empire_v10_LOCKED_CINEMA_1MIN
-          path: v10_out/Cringe_Empire_v10_LOCKED_CINEMA_1MIN.mp4
+          name: Cringe_Empire_v12_EXACT_NITISH_1MIN
+          path: v12_out/Cringe_Empire_v12_EXACT_NITISH_1MIN.mp4
           retention-days: 14
