@@ -32,21 +32,27 @@ jobs:
         run: |
           mkdir -p v7_root/EARSHOT_FOLEY_SFX v7_out k07_tmp k08_tmp k09_tmp
 
-          gdown --id 1G-NMGKQQ3SsAkGCZTQ5pexa2M_Jzk-ee -O v7_part1.zip
+          dl() {
+            local fid="$1"
+            local out="$2"
+            gdown "$fid" -O "$out" || curl -fsSL "https://drive.google.com/uc?export=download&id=${fid}" -o "$out"
+          }
+
+          dl 1G-NMGKQQ3SsAkGCZTQ5pexa2M_Jzk-ee v7_part1.zip
           unzip -o -q v7_part1.zip -d v7_root
 
-          gdown --id 1HtnR0P-kOdt-56DQQa1yAkw9KLHf7S_c -O v7_root/banni_banni_janare_viral.mp4
+          dl 1HtnR0P-kOdt-56DQQa1yAkw9KLHf7S_c v7_root/banni_banni_janare_viral.mp4
 
-          gdown --id 1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG -O k07.zip
+          dl 1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG k07.zip
           unzip -o -q k07.zip -d k07_tmp
           find k07_tmp -type f -name "*.jpg" -exec cp {} v7_root/ \;
           find k07_tmp -type f -name "*.wav" -exec cp {} v7_root/EARSHOT_FOLEY_SFX/ \;
 
-          gdown --id 1sIK3eY9Qh7gPN6gv4jpTW-xKf_u-0-7t -O k08.zip
+          dl 1sIK3eY9Qh7gPN6gv4jpTW-xKf_u-0-7t k08.zip
           unzip -o -q k08.zip -d k08_tmp
           find k08_tmp -type f -name "*.mp3" -exec cp {} v7_root/ \;
 
-          gdown --id 1g31cqSJErAekSgEpFAsevxx4V6MA81qq -O k09.zip
+          dl 1g31cqSJErAekSgEpFAsevxx4V6MA81qq k09.zip
           unzip -o -q k09.zip -d k09_tmp
           find k09_tmp -type f -name "*.mp3" -exec cp {} v7_root/ \;
 
