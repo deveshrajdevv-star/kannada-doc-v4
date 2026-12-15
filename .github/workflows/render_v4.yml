@@ -1,10 +1,10 @@
-name: Cringe Empire v8 Netflix 1-Min Cinema Preview (60fps)
+name: Cringe Empire v10 Locked Cinema 1-Min Preview (60fps)
 
 on:
   workflow_dispatch:
 
 jobs:
-  render-v8-netflix-1min:
+  render-v10-locked-cinema:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -28,9 +28,9 @@ jobs:
             playwright install chromium
           fi
 
-      - name: Download & Assemble v8 Netflix 1-Min Assets + Real HD Clips
+      - name: Download & Assemble v10 Locked Cinema Assets
         run: |
-          mkdir -p v8_root/EARSHOT_FOLEY_SFX v8_root/clips v8_out k07_tmp k08_tmp k09_tmp
+          mkdir -p v10_root/EARSHOT_FOLEY_SFX v10_root/clips v10_out k07_tmp k08_tmp k09_tmp
 
           dl() {
             local fid="$1"
@@ -40,48 +40,47 @@ jobs:
 
           # Core Studio + Cutouts + VO_00A
           dl 1G-NMGKQQ3SsAkGCZTQ5pexa2M_Jzk-ee v7_part1.zip
-          unzip -o -q v7_part1.zip -d v8_root
+          unzip -o -q v7_part1.zip -d v10_root
 
-          # v8 Delta (v8 Script + Watermark-Free Netflix B-Roll + 1-Rep Banni Banni + Broadcast VO_00B & Act1)
-          dl 1K4DlCWrQ7mUr-0ZMkKBN_gdBzOc1Wo6g v8_delta.zip
-          unzip -o -q v8_delta.zip -d v8_root
+          # v10 Delta (Zero-Clipping Script + Kinetic Opener + Live Subtitles + Audible BGM/SFX + VFX)
+          dl 13NRkISPu4-Ad-M8ZFIQ-KCsw3PZHp0JV v10_delta.zip
+          unzip -o -q v10_delta.zip -d v10_root
 
           # Earshot SFX + Portraits + 2 Lyria Scores
           dl 1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG k07.zip
           unzip -o -q k07.zip -d k07_tmp
-          find k07_tmp -type f -name "*.jpg" -exec cp {} v8_root/ \;
-          find k07_tmp -type f -name "*.wav" -exec cp {} v8_root/EARSHOT_FOLEY_SFX/ \;
+          find k07_tmp -type f -name "*.jpg" -exec cp {} v10_root/ \;
+          find k07_tmp -type f -name "*.wav" -exec cp {} v10_root/EARSHOT_FOLEY_SFX/ \;
 
           dl 1sIK3eY9Qh7gPN6gv4jpTW-xKf_u-0-7t k08.zip
           unzip -o -q k08.zip -d k08_tmp
-          find k08_tmp -type f -name "*.mp3" -exec cp {} v8_root/ \;
+          find k08_tmp -type f -name "*.mp3" -exec cp {} v10_root/ \;
 
           dl 1g31cqSJErAekSgEpFAsevxx4V6MA81qq k09.zip
           unzip -o -q k09.zip -d k09_tmp
-          find k09_tmp -type f -name "*.mp3" -exec cp {} v8_root/ \;
+          find k09_tmp -type f -name "*.mp3" -exec cp {} v10_root/ \;
 
-          # 7 Real HD Kannada Creator Footage Clips (non-fatal fallback to HD portrait if any rate-limits)
-          dl 1o4C9FmZh8Xu0ivBwQ7cs4j3dmMju4QN- v8_root/clips/sam_views.mp4 || true
-          dl 16NrK6gVntR_9YSLv_nK-2Xl7pe4J8lDx v8_root/clips/shravan_6cars.mp4 || true
-          dl 16waKhIrJXeOBlsyYXEIqFmWdonq0qz29 v8_root/clips/drbro_satyameva.mp4 || true
-          dl 17wFLrj-SYz_ur0F53c98HeYBVJmuZKUD v8_root/clips/dhootha_bogus.mp4 || true
-          dl 1YGSOtyhxQpvq7TY0du8wTvbwQWJ8a0Wi v8_root/clips/varun_prank.mp4 || true
-          dl 1Ra-IEWMQ6avjrkzYzjehe7xw4EhCgdcY v8_root/clips/nikhil_3phones.mp4 || true
-          dl 1U2h8lmFh4FWGzQbtQrOPDxtsFJJbPxOK v8_root/clips/smr_parents.mp4 || true
+          # 7 Real HD Kannada Creator Footage Clips
+          dl 1o4C9FmZh8Xu0ivBwQ7cs4j3dmMju4QN- v10_root/clips/sam_views.mp4 || true
+          dl 16NrK6gVntR_9YSLv_nK-2Xl7pe4J8lDx v10_root/clips/shravan_6cars.mp4 || true
+          dl 16waKhIrJXeOBlsyYXEIqFmWdonq0qz29 v10_root/clips/drbro_satyameva.mp4 || true
+          dl 17wFLrj-SYz_ur0F53c98HeYBVJmuZKUD v10_root/clips/dhootha_bogus.mp4 || true
+          dl 1YGSOtyhxQpvq7TY0du8wTvbwQWJ8a0Wi v10_root/clips/varun_prank.mp4 || true
+          dl 1Ra-IEWMQ6avjrkzYzjehe7xw4EhCgdcY v10_root/clips/nikhil_3phones.mp4 || true
+          dl 1U2h8lmFh4FWGzQbtQrOPDxtsFJJbPxOK v10_root/clips/smr_parents.mp4 || true
 
-          echo "=== Verified v8_root files ==="
-          ls -lh v8_root/
-          ls -lh v8_root/broll_clean/
-          ls -lh v8_root/clips/
+          echo "=== Verified v10_root files ==="
+          ls -lh v10_root/
+          ls -lh v10_root/EARSHOT_FOLEY_SFX/
 
-      - name: Render v8 Netflix 1-Minute Cinema Preview (1080p 60fps)
+      - name: Render v10 Locked Cinema 1-Min Preview (1080p 60fps)
         run: |
-          python3 v8_root/master_render_v8_NETFLIX_1MIN.py v8_root v8_out/Cringe_Empire_v8_NETFLIX_1MIN_PREVIEW.mp4
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate -of default=noprint_wrappers=1 v8_out/Cringe_Empire_v8_NETFLIX_1MIN_PREVIEW.mp4
+          python3 v10_root/master_render_v10_LOCKED_CINEMA.py v10_root v10_out/Cringe_Empire_v10_LOCKED_CINEMA_1MIN.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate -of default=noprint_wrappers=1 v10_out/Cringe_Empire_v10_LOCKED_CINEMA_1MIN.mp4
 
-      - name: Upload v8 Netflix 1-Min Preview Artifact
+      - name: Upload v10 Locked Cinema Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cringe_Empire_v8_NETFLIX_1MIN_PREVIEW
-          path: v8_out/Cringe_Empire_v8_NETFLIX_1MIN_PREVIEW.mp4
+          name: Cringe_Empire_v10_LOCKED_CINEMA_1MIN
+          path: v10_out/Cringe_Empire_v10_LOCKED_CINEMA_1MIN.mp4
           retention-days: 14
