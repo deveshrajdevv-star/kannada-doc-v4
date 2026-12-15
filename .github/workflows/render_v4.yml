@@ -1,86 +1,70 @@
-name: Cringe Empire v12 Exact Nitish Rajput Reference 1-Min (60fps)
+name: Cringe Empire v13 Hollywood Nitish 1-Min Preview (1080p60)
 
 on:
   workflow_dispatch:
 
 jobs:
-  render-v12-exact-nitish:
+  render-v13-hollywood-nitish:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Install System Dependencies (FFmpeg, Noto Kannada Fonts)
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-extra unzip curl
-          fc-cache -fv
-          which google-chrome || which chromium || true
+    timeout-minutes: 45
 
-      - name: Set up Python
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
+          python-version: "3.11"
 
-      - name: Install Python Packages
+      - name: Install FFmpeg, Kannada Noto Fonts & Playwright Chromium
         run: |
-          pip install --quiet --upgrade pip
-          pip install --quiet gdown pillow numpy opencv-python-headless playwright
-          if [ ! -f /usr/bin/google-chrome ] && [ ! -f /usr/bin/chromium ]; then
-            playwright install chromium
-          fi
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-noto-core fonts-noto-extra unzip curl
+          fc-cache -fv
+          python3 -m pip install --upgrade pip
+          pip install playwright gdown pillow numpy
+          playwright install chromium
 
-      - name: Download & Assemble v12 Exact Nitish Rajput Reference Assets
+      - name: Download & Extract v13 Hollywood Nitish Assets from Google Drive
         run: |
-          mkdir -p v12_root/EARSHOT_FOLEY_SFX v12_root/clips v12_out k07_tmp k08_tmp k09_tmp
-
+          mkdir -p work/clips work/sfx output
           dl() {
             local fid="$1"
             local out="$2"
             gdown "$fid" -O "$out" || curl -fsSL "https://drive.google.com/uc?export=download&id=${fid}" -o "$out"
           }
 
-          # Core Studio + Cutouts + VO_00A
-          dl 1G-NMGKQQ3SsAkGCZTQ5pexa2M_Jzk-ee v7_part1.zip
-          unzip -o -q v7_part1.zip -d v12_root
+          dl "1G-NMGKQQ3SsAkGCZTQ5pexa2M_Jzk-ee" "part1.zip"
+          unzip -o -q part1.zip -d work/
 
-          # v12 Delta (Exact Nitish Rajput Reference Script + Crimson Poster + Noir Cash + Broadcast VOs)
-          dl 1n0ZU-Qm8MaGLuxDRgZh5DjLRzSjTv6Qf v12_delta.zip
-          unzip -o -q v12_delta.zip -d v12_root
+          dl "1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG" "sfx_portraits.zip"
+          unzip -o -q sfx_portraits.zip -d work/sfx/
+          find work/sfx -name "*.wav" -exec cp -n {} work/ \; || true
 
-          # Earshot SFX + Portraits + 2 Lyria Scores
-          dl 1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG k07.zip
-          unzip -o -q k07.zip -d k07_tmp
-          find k07_tmp -type f -name "*.jpg" -exec cp {} v12_root/ \;
-          find k07_tmp -type f -name "*.wav" -exec cp {} v12_root/EARSHOT_FOLEY_SFX/ \;
+          dl "1msa7JraA-3WcCFQ6HAwAi1gsp2MQB2tv" "v13_delta.zip"
+          unzip -o -q v13_delta.zip -d work/
 
-          dl 1sIK3eY9Qh7gPN6gv4jpTW-xKf_u-0-7t k08.zip
-          unzip -o -q k08.zip -d k08_tmp
-          find k08_tmp -type f -name "*.mp3" -exec cp {} v12_root/ \;
+          dl "1o4C9FmZh8Xu0ivBwQ7cs4j3dmMju4QN-" "work/clips/sam_views.mp4"
+          dl "16NrK6gVntR_9YSLv_nK-2Xl7pe4J8lDx" "work/clips/shravan_6cars.mp4"
+          dl "16waKhIrJXeOBlsyYXEIqFmWdonq0qz29" "work/clips/drbro_satyameva.mp4"
+          dl "17wFLrj-SYz_ur0F53c98HeYBVJmuZKUD" "work/clips/dhootha_bogus.mp4"
+          dl "1YGSOtyhxQpvq7TY0du8wTvbwQWJ8a0Wi" "work/clips/varun_prank.mp4"
+          dl "1Ra-IEWMQ6avjrkzYzjehe7xw4EhCgdcY" "work/clips/nikhil_3phones.mp4"
+          dl "1U2h8lmFh4FWGzQbtQrOPDxtsFJJbPxOK" "work/clips/smr_parents.mp4"
 
-          dl 1g31cqSJErAekSgEpFAsevxx4V6MA81qq k09.zip
-          unzip -o -q k09.zip -d k09_tmp
-          find k09_tmp -type f -name "*.mp3" -exec cp {} v12_root/ \;
+          ls -lh work/
+          ls -lh work/clips/
 
-          # 7 Real HD Kannada Creator Footage Clips
-          dl 1o4C9FmZh8Xu0ivBwQ7cs4j3dmMju4QN- v12_root/clips/sam_views.mp4 || true
-          dl 16NrK6gVntR_9YSLv_nK-2Xl7pe4J8lDx v12_root/clips/shravan_6cars.mp4 || true
-          dl 16waKhIrJXeOBlsyYXEIqFmWdonq0qz29 v12_root/clips/drbro_satyameva.mp4 || true
-          dl 17wFLrj-SYz_ur0F53c98HeYBVJmuZKUD v12_root/clips/dhootha_bogus.mp4 || true
-          dl 1YGSOtyhxQpvq7TY0du8wTvbwQWJ8a0Wi v12_root/clips/varun_prank.mp4 || true
-          dl 1Ra-IEWMQ6avjrkzYzjehe7xw4EhCgdcY v12_root/clips/nikhil_3phones.mp4 || true
-          dl 1U2h8lmFh4FWGzQbtQrOPDxtsFJJbPxOK v12_root/clips/smr_parents.mp4 || true
-
-          echo "=== Verified v12_root files ==="
-          ls -lh v12_root/
-          ls -lh v12_root/broll_clean/
-
-      - name: Render v12 Exact Nitish Rajput 1-Min Sample (1080p 60fps)
+      - name: Render v13 Hollywood Nitish 1-Min Preview (1080p 60fps)
         run: |
-          python3 v12_root/master_render_v12_EXACT_NITISH_REF.py v12_root v12_out/Cringe_Empire_v12_EXACT_NITISH_1MIN.mp4
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate -of default=noprint_wrappers=1 v12_out/Cringe_Empire_v12_EXACT_NITISH_1MIN.mp4
+          python3 work/master_render_v13_HOLLYWOOD_NITISH.py work output/CringeEmpire_v13_HOLLYWOOD_NITISH_1MIN_1080p60.mp4
+          ls -lh output/CringeEmpire_v13_HOLLYWOOD_NITISH_1MIN_1080p60.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/CringeEmpire_v13_HOLLYWOOD_NITISH_1MIN_1080p60.mp4
 
-      - name: Upload v12 Exact Nitish Rajput Sample Artifact
+      - name: Upload v13 1-Min Preview Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cringe_Empire_v12_EXACT_NITISH_1MIN
-          path: v12_out/Cringe_Empire_v12_EXACT_NITISH_1MIN.mp4
+          name: CringeEmpire_v13_HOLLYWOOD_NITISH_1MIN_1080p60
+          path: output/CringeEmpire_v13_HOLLYWOOD_NITISH_1MIN_1080p60.mp4
           retention-days: 14
