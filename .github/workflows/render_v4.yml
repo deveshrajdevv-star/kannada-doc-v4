@@ -1,44 +1,67 @@
-name: Cringe Empire v6.2 QC-PASS Preview (60fps Original Studio)
+name: Cringe Empire v7 Netflix Chrome Cinema Preview (60fps)
 
 on:
   workflow_dispatch:
 
 jobs:
-  render-v6-preview:
+  render-v7-netflix-preview:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - name: Install FFmpeg, Fonts, Deno & Python Imaging
+      - name: Install System Dependencies (FFmpeg, Noto Kannada Fonts, Chrome Check)
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-extra unzip
-          curl -fsSL https://deno.land/install.sh | sh
-          echo "$HOME/.deno/bin" >> $GITHUB_PATH
-          pip install -q gdown pillow numpy opencv-python-headless
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-extra unzip curl
+          fc-cache -fv
+          which google-chrome || which chromium || true
 
-      - name: Download Cringe Empire v6.2 QC-PASS Bundle & Audio Scores
+      - name: Set up Python & Install Render Libraries
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python Packages
         run: |
-          mkdir -p v6_root/EARSHOT_FOLEY_SFX k07_tmp k08_tmp k09_tmp v6_out
-          gdown "https://drive.google.com/uc?id=1dES_kNjt-7JyAm5l07xsthYvvwn4brZK" -O v62_bundle.zip
-          gdown "https://drive.google.com/uc?id=1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG" -O k07.zip
-          gdown "https://drive.google.com/uc?id=1sIK3eY9Qh7gPN6gv4jpTW-xKf_u-0-7t" -O k08.zip
-          gdown "https://drive.google.com/uc?id=1g31cqSJErAekSgEpFAsevxx4V6MA81qq" -O k09.zip
-          unzip -oq v62_bundle.zip -d v6_root
-          unzip -oq k07.zip -d k07_tmp
-          unzip -oq k08.zip -d k08_tmp
-          unzip -oq k09.zip -d k09_tmp
-          find k07_tmp -name "*.wav" -exec cp {} v6_root/EARSHOT_FOLEY_SFX/ \;
-          find k07_tmp -name "*.jpg" -exec cp {} v6_root/ \;
-          find k08_tmp k09_tmp -name "*.mp3" -exec cp {} v6_root/ \;
-          ls -la v6_root/*.mp3 v6_root/*.wav v6_root/*.mp4 v6_root/EARSHOT_FOLEY_SFX/
+          pip install --quiet --upgrade pip
+          pip install --quiet gdown pillow numpy opencv-python-headless playwright
+          if [ ! -f /usr/bin/google-chrome ] && [ ! -f /usr/bin/chromium ]; then
+            playwright install chromium
+          fi
 
-      - name: Render 60fps Cringe Empire v6.2 QC-PASS Preview
+      - name: Download & Assemble v7 Chrome Cinema Assets
         run: |
-          python3 v6_root/master_render_v6_CRINGE_EMPIRE_PREVIEW.py v6_root v6_out/Cringe_Empire_v6_2_QC_PASS_PREVIEW.mp4
-          ls -lh v6_out/Cringe_Empire_v6_2_QC_PASS_PREVIEW.mp4
+          mkdir -p v7_root/EARSHOT_FOLEY_SFX v7_out k07_tmp k08_tmp k09_tmp
 
-      - name: Upload Cringe Empire v6.2 QC-PASS Preview
+          gdown --id 1G-NMGKQQ3SsAkGCZTQ5pexa2M_Jzk-ee -O v7_part1.zip
+          unzip -o -q v7_part1.zip -d v7_root
+
+          gdown --id 1HtnR0P-kOdt-56DQQa1yAkw9KLHf7S_c -O v7_root/banni_banni_janare_viral.mp4
+
+          gdown --id 1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG -O k07.zip
+          unzip -o -q k07.zip -d k07_tmp
+          find k07_tmp -type f -name "*.jpg" -exec cp {} v7_root/ \;
+          find k07_tmp -type f -name "*.wav" -exec cp {} v7_root/EARSHOT_FOLEY_SFX/ \;
+
+          gdown --id 1sIK3eY9Qh7gPN6gv4jpTW-xKf_u-0-7t -O k08.zip
+          unzip -o -q k08.zip -d k08_tmp
+          find k08_tmp -type f -name "*.mp3" -exec cp {} v7_root/ \;
+
+          gdown --id 1g31cqSJErAekSgEpFAsevxx4V6MA81qq -O k09.zip
+          unzip -o -q k09.zip -d k09_tmp
+          find k09_tmp -type f -name "*.mp3" -exec cp {} v7_root/ \;
+
+          echo "=== Verified v7_root files ==="
+          ls -lh v7_root/
+          ls -lh v7_root/EARSHOT_FOLEY_SFX/
+
+      - name: Render v7 Netflix Chrome Cinema Preview (1080p 60fps)
+        run: |
+          python3 v7_root/master_render_v7_CHROME_CINEMA.py v7_root v7_out/Cringe_Empire_v7_NETFLIX_PREVIEW.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate -of default=noprint_wrappers=1 v7_out/Cringe_Empire_v7_NETFLIX_PREVIEW.mp4
+
+      - name: Upload v7 Netflix Cinema Preview Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cringe_Empire_v6_2_QC_PASS_PREVIEW
-          path: v6_out/Cringe_Empire_v6_2_QC_PASS_PREVIEW.mp4
-          retention-days: 7
+          name: Cringe_Empire_v7_NETFLIX_PREVIEW
+          path: v7_out/Cringe_Empire_v7_NETFLIX_PREVIEW.mp4
+          retention-days: 14
