@@ -1,84 +1,43 @@
-name: Documentary v5.1 FAST-CUT QC-PASS Render (19m09s, 276 Beats, 26 Clips)
+name: Cringe Empire v6.2 Grand Preview (60fps Original Studio)
+
 on:
   workflow_dispatch:
-    inputs:
-      render_4k:
-        description: 'Render 4K 60fps (false = 1080p60)'
-        required: false
-        default: 'false'
 
 jobs:
-  render-shards:
+  render-v6-preview:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [SEG_00, SEG_01, SEG_02, SEG_03, SEG_04, SEG_05, SEG_06, SEG_07]
     steps:
-      - name: Install FFmpeg, Kannada Fonts & Python Tools
+      - name: Install FFmpeg, Fonts, Deno & Python Imaging
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-dejavu-core
-          pip install -q pillow gdown
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-extra unzip
+          curl -fsSL https://deno.land/install.sh | sh
+          echo "$HOME/.deno/bin" >> $GITHUB_PATH
+          pip install -q gdown pillow numpy opencv-python-headless
 
-      - name: Download v5.1 QC-PASS Fast-Cut Engine & All 12 Locked Asset Zips
+      - name: Download Cringe Empire v6.2 Bundle & Audio Scores
         run: |
-          mkdir -p source_videos asset_zips assets/artifacts/file_generation/ttl=63d/output/vo_v4_pro_satire_deep_104x
-          gdown "https://drive.google.com/uc?id=1miH5ZBL4ormdDau9JiWvqo4Vt9PQJPlQ" -O master_render_pipeline_v5_FASTCUT.py
-          gdown "https://drive.google.com/uc?id=15ZP-a9xqVkPLa6BOQr2RI22TTIG4bGUT" -O asset_zips/KAGGLE_01A.zip
-          gdown "https://drive.google.com/uc?id=1phYa0R6IsTqp4QU9Qvn4VJbYd5m_Hlk6" -O asset_zips/KAGGLE_01B.zip
-          gdown "https://drive.google.com/uc?id=1tn3tSy-8gxq0im-WzAJnt3Qh5VEYEcz3" -O asset_zips/KAGGLE_02.zip
-          gdown "https://drive.google.com/uc?id=1Lf9WBC1SiFQUMv3oZhez5EqOWrj9iDAb" -O asset_zips/KAGGLE_03.zip
-          gdown "https://drive.google.com/uc?id=13zSJ7AicBQR_AN1LPfsj7RQ2j20T_QZl" -O asset_zips/KAGGLE_04.zip
-          gdown "https://drive.google.com/uc?id=1JEWHm8RvcaqgpLXR_EVWN6k-qxpJMS63" -O asset_zips/KAGGLE_05.zip
-          gdown "https://drive.google.com/uc?id=1i1Zi3EU-ZpERp_x0-jn6yXEJBc22Epc4" -O asset_zips/KAGGLE_06.zip
-          gdown "https://drive.google.com/uc?id=1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG" -O asset_zips/KAGGLE_07.zip
-          gdown "https://drive.google.com/uc?id=1sIK3eY9Qh7gPN6gv4jpTW-xKf_u-0-7t" -O asset_zips/KAGGLE_08.zip
-          gdown "https://drive.google.com/uc?id=1g31cqSJErAekSgEpFAsevxx4V6MA81qq" -O asset_zips/KAGGLE_09.zip
-          gdown "https://drive.google.com/uc?id=1KKXslqn2Dj-DIFLNDfglKvxLe5qeO85R" -O asset_zips/KAGGLE_10_Proofs1.zip
-          gdown "https://drive.google.com/uc?id=1nNM6K21MqEMLjW9YaL5WDUJ179dxFPFd" -O asset_zips/KAGGLE_11_Proofs2.zip
-          for z in asset_zips/*.zip; do unzip -qo "$z" -d assets; done
-          for f in assets/vo_v4/*.mp3; do
-            base=$(basename "$f" .mp3)
-            ffmpeg -y -i "$f" -ar 48000 -ac 2 "assets/artifacts/file_generation/ttl=63d/output/vo_v4_pro_satire_deep_104x/${base}.wav" >/dev/null 2>&1
-          done
-          echo "ALL 12 ASSET ZIPS READY!"
+          mkdir -p v6_root/EARSHOT_FOLEY_SFX v6_out
+          gdown "https://drive.google.com/uc?id=1J3ExGZ0DAXh43YP5g5c3bGUp71KeJfLY" -O v62_bundle.zip
+          gdown "https://drive.google.com/uc?id=1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG" -O k07.zip
+          gdown "https://drive.google.com/uc?id=1sIK3eY9Qh7gPN6gv4jpTW-xKf_u-0-7t" -O k08.zip
+          gdown "https://drive.google.com/uc?id=1g31cqSJErAekSgEpFAsevxx4V6MA81qq" -O k09.zip
+          unzip -oq v62_bundle.zip -d v6_root
+          unzip -oq k07.zip -d k07_tmp
+          unzip -oq k08.zip -d v6_root
+          unzip -oq k09.zip -d v6_root
+          find k07_tmp -name "*.wav" -exec cp {} v6_root/EARSHOT_FOLEY_SFX/ \;
+          find k07_tmp -name "*.jpg" -exec cp {} v6_root/ \;
+          ls -la v6_root/
 
-      - name: Render Fast-Cut Shard ${{ matrix.shard }} (1.8-2.5s Beats + Halftone Clips)
+      - name: Render 60fps Cringe Empire v6.2 Preview (Original Studio Layer 0 + Behind-Host Layer 1 + HQ Cutout Layer 2)
         run: |
-          FLAG=""
-          if [ "${{ github.event.inputs.render_4k }}" = "true" ]; then
-            FLAG="--4k"
-          fi
-          python3 master_render_pipeline_v5_FASTCUT.py \
-            --source-videos-dir source_videos \
-            --assets-root assets \
-            --out-dir render_out \
-            --shard ${{ matrix.shard }} $FLAG
+          python3 v6_root/master_render_v6_CRINGE_EMPIRE_PREVIEW.py v6_root v6_out/Cringe_Empire_v6_2_GRAND_PREVIEW.mp4
+          ls -lh v6_out/Cringe_Empire_v6_2_GRAND_PREVIEW.mp4
 
-      - name: Upload Shard Artifact
+      - name: Upload Cringe Empire v6.2 Preview
         uses: actions/upload-artifact@v4
         with:
-          name: shard-${{ matrix.shard }}
-          path: render_out/shards/SHARD_*.mp4
-
-  assemble-master:
-    needs: render-shards
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: all_shards
-
-      - name: Concatenate Final 19m09s Fast-Cut Master Film
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          ls all_shards/shard-*/SHARD_*.mp4 | sort | sed "s/^/file '/;s/$/'/" > concat.txt
-          ffmpeg -y -f concat -safe 0 -i concat.txt -c copy FINAL_MASTER_KANNADA_CRINGE_VS_CONTENT_v5_FASTCUT_19m09s.mp4
-          ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 FINAL_MASTER_KANNADA_CRINGE_VS_CONTENT_v5_FASTCUT_19m09s.mp4
-
-      - name: Upload Final 19m09s Fast-Cut Master Film
-        uses: actions/upload-artifact@v4
-        with:
-          name: FINAL_MASTER_FASTCUT_v5_19m09s
-          path: FINAL_MASTER_KANNADA_CRINGE_VS_CONTENT_v5_FASTCUT_19m09s.mp4
+          name: Cringe_Empire_v6_2_GRAND_PREVIEW
+          path: v6_out/Cringe_Empire_v6_2_GRAND_PREVIEW.mp4
+          retention-days: 7
