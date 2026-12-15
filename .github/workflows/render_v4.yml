@@ -1,10 +1,10 @@
-name: Cringe Empire v13 Hollywood Nitish 1-Min Preview (1080p60)
+name: Cringe Empire v14 Nitish Rajput 100% Exact Style 1-Min (1080p60)
 
 on:
   workflow_dispatch:
 
 jobs:
-  render-v13-hollywood-nitish:
+  render-v14-nitish-exact:
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
@@ -26,7 +26,7 @@ jobs:
           pip install playwright gdown pillow numpy
           playwright install chromium
 
-      - name: Download & Extract v13 Hollywood Nitish Assets from Google Drive
+      - name: Download & Extract v14 Nitish Exact Assets from Google Drive
         run: |
           mkdir -p work/clips work/sfx output
           dl() {
@@ -42,8 +42,8 @@ jobs:
           unzip -o -q sfx_portraits.zip -d work/sfx/
           find work/sfx -name "*.wav" -exec cp -n {} work/ \; || true
 
-          dl "1msa7JraA-3WcCFQ6HAwAi1gsp2MQB2tv" "v13_delta.zip"
-          unzip -o -q v13_delta.zip -d work/
+          dl "1D8hA7qIqebnCLlH1yVyBt4i_0is1ovLT" "v14_delta.zip"
+          unzip -o -q v14_delta.zip -d work/
 
           dl "1o4C9FmZh8Xu0ivBwQ7cs4j3dmMju4QN-" "work/clips/sam_views.mp4"
           dl "16NrK6gVntR_9YSLv_nK-2Xl7pe4J8lDx" "work/clips/shravan_6cars.mp4"
@@ -56,15 +56,15 @@ jobs:
           ls -lh work/
           ls -lh work/clips/
 
-      - name: Render v13 Hollywood Nitish 1-Min Preview (1080p 60fps)
+      - name: Render v14 Nitish Exact 1-Min Preview (1080p 60fps)
         run: |
-          python3 work/master_render_v13_HOLLYWOOD_NITISH.py work output/CringeEmpire_v13_HOLLYWOOD_NITISH_1MIN_1080p60.mp4
-          ls -lh output/CringeEmpire_v13_HOLLYWOOD_NITISH_1MIN_1080p60.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/CringeEmpire_v13_HOLLYWOOD_NITISH_1MIN_1080p60.mp4
+          python3 work/master_render_v14_NITISH_EXACT.py work output/CringeEmpire_v14_NITISH_EXACT_1MIN_1080p60.mp4
+          ls -lh output/CringeEmpire_v14_NITISH_EXACT_1MIN_1080p60.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 output/CringeEmpire_v14_NITISH_EXACT_1MIN_1080p60.mp4
 
-      - name: Upload v13 1-Min Preview Artifact
+      - name: Upload v14 1-Min Preview Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: CringeEmpire_v13_HOLLYWOOD_NITISH_1MIN_1080p60
-          path: output/CringeEmpire_v13_HOLLYWOOD_NITISH_1MIN_1080p60.mp4
+          name: CringeEmpire_v14_NITISH_EXACT_1MIN_1080p60
+          path: output/CringeEmpire_v14_NITISH_EXACT_1MIN_1080p60.mp4
           retention-days: 14
