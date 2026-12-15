@@ -25,14 +25,15 @@ jobs:
           python3 -m pip install --upgrade pip
           pip install playwright gdown pillow numpy
           playwright install chromium
+          playwright install-deps chromium
 
       - name: Download & Extract v14 Nitish Exact Assets from Google Drive
         run: |
-          mkdir -p work/clips work/sfx output
+          mkdir -p work/clips work/sfx work/EARSHOT_FOLEY_SFX output
           dl() {
             local fid="$1"
             local out="$2"
-            gdown "$fid" -O "$out" || curl -fsSL "https://drive.google.com/uc?export=download&id=${fid}" -o "$out"
+            gdown "$fid" -O "$out" || curl -fsSL -L "https://drive.google.com/uc?export=download&id=${fid}" -o "$out"
           }
 
           dl "1G-NMGKQQ3SsAkGCZTQ5pexa2M_Jzk-ee" "part1.zip"
@@ -40,9 +41,10 @@ jobs:
 
           dl "1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG" "sfx_portraits.zip"
           unzip -o -q sfx_portraits.zip -d work/sfx/
-          find work/sfx -name "*.wav" -exec cp -n {} work/ \; || true
+          find work/sfx -name "*.wav" -exec cp -n {} work/EARSHOT_FOLEY_SFX/ \;
+          find work/sfx -name "*.jpg" -exec cp -n {} work/ \;
 
-          dl "1D8hA7qIqebnCLlH1yVyBt4i_0is1ovLT" "v14_delta.zip"
+          dl "14hjEWsS96uGstSbXpvzbWEiOLqiiZlIo" "v14_delta.zip"
           unzip -o -q v14_delta.zip -d work/
 
           dl "1o4C9FmZh8Xu0ivBwQ7cs4j3dmMju4QN-" "work/clips/sam_views.mp4"
@@ -53,8 +55,13 @@ jobs:
           dl "1Ra-IEWMQ6avjrkzYzjehe7xw4EhCgdcY" "work/clips/nikhil_3phones.mp4"
           dl "1U2h8lmFh4FWGzQbtQrOPDxtsFJJbPxOK" "work/clips/smr_parents.mp4"
 
-          ls -lh work/
-          ls -lh work/clips/
+          # Pre-flight asset verification
+          test -f work/EARSHOT_FOLEY_SFX/riser.wav
+          test -f work/01_DrBro_HD.jpg
+          test -f work/CringeEmpire_Hollywood_Score.mp3
+          test -f work/VO_v6_00A_ColdOpen_Charon.wav
+          test -f work/devan_studio_clean/devan_04_shocked.jpg
+          ls -lh work/EARSHOT_FOLEY_SFX/ work/clips/
 
       - name: Render v14 Nitish Exact 1-Min Preview (1080p 60fps)
         run: |
