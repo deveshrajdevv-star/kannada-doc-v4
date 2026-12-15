@@ -1,21 +1,21 @@
-name: Cringe Empire v7 Netflix Chrome Cinema Preview (60fps)
+name: Cringe Empire v8 Netflix 1-Min Cinema Preview (60fps)
 
 on:
   workflow_dispatch:
 
 jobs:
-  render-v7-netflix-preview:
+  render-v8-netflix-1min:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
-      - name: Install System Dependencies (FFmpeg, Noto Kannada Fonts, Chrome Check)
+      - name: Install System Dependencies (FFmpeg, Noto Kannada Fonts)
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-extra unzip curl
           fc-cache -fv
           which google-chrome || which chromium || true
 
-      - name: Set up Python & Install Render Libraries
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -28,9 +28,9 @@ jobs:
             playwright install chromium
           fi
 
-      - name: Download & Assemble v7 Chrome Cinema Assets
+      - name: Download & Assemble v8 Netflix 1-Min Assets + Real HD Clips
         run: |
-          mkdir -p v7_root/EARSHOT_FOLEY_SFX v7_out k07_tmp k08_tmp k09_tmp
+          mkdir -p v8_root/EARSHOT_FOLEY_SFX v8_root/clips v8_out k07_tmp k08_tmp k09_tmp
 
           dl() {
             local fid="$1"
@@ -38,36 +38,50 @@ jobs:
             gdown "$fid" -O "$out" || curl -fsSL "https://drive.google.com/uc?export=download&id=${fid}" -o "$out"
           }
 
+          # Core Studio + Cutouts + VO_00A
           dl 1G-NMGKQQ3SsAkGCZTQ5pexa2M_Jzk-ee v7_part1.zip
-          unzip -o -q v7_part1.zip -d v7_root
+          unzip -o -q v7_part1.zip -d v8_root
 
-          dl 1HtnR0P-kOdt-56DQQa1yAkw9KLHf7S_c v7_root/banni_banni_janare_viral.mp4
+          # v8 Delta (v8 Script + Watermark-Free Netflix B-Roll + 1-Rep Banni Banni + Broadcast VO_00B & Act1)
+          dl 1K4DlCWrQ7mUr-0ZMkKBN_gdBzOc1Wo6g v8_delta.zip
+          unzip -o -q v8_delta.zip -d v8_root
 
+          # Earshot SFX + Portraits + 2 Lyria Scores
           dl 1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG k07.zip
           unzip -o -q k07.zip -d k07_tmp
-          find k07_tmp -type f -name "*.jpg" -exec cp {} v7_root/ \;
-          find k07_tmp -type f -name "*.wav" -exec cp {} v7_root/EARSHOT_FOLEY_SFX/ \;
+          find k07_tmp -type f -name "*.jpg" -exec cp {} v8_root/ \;
+          find k07_tmp -type f -name "*.wav" -exec cp {} v8_root/EARSHOT_FOLEY_SFX/ \;
 
           dl 1sIK3eY9Qh7gPN6gv4jpTW-xKf_u-0-7t k08.zip
           unzip -o -q k08.zip -d k08_tmp
-          find k08_tmp -type f -name "*.mp3" -exec cp {} v7_root/ \;
+          find k08_tmp -type f -name "*.mp3" -exec cp {} v8_root/ \;
 
           dl 1g31cqSJErAekSgEpFAsevxx4V6MA81qq k09.zip
           unzip -o -q k09.zip -d k09_tmp
-          find k09_tmp -type f -name "*.mp3" -exec cp {} v7_root/ \;
+          find k09_tmp -type f -name "*.mp3" -exec cp {} v8_root/ \;
 
-          echo "=== Verified v7_root files ==="
-          ls -lh v7_root/
-          ls -lh v7_root/EARSHOT_FOLEY_SFX/
+          # 7 Real HD Kannada Creator Footage Clips (non-fatal fallback to HD portrait if any rate-limits)
+          dl 1o4C9FmZh8Xu0ivBwQ7cs4j3dmMju4QN- v8_root/clips/sam_views.mp4 || true
+          dl 16NrK6gVntR_9YSLv_nK-2Xl7pe4J8lDx v8_root/clips/shravan_6cars.mp4 || true
+          dl 16waKhIrJXeOBlsyYXEIqFmWdonq0qz29 v8_root/clips/drbro_satyameva.mp4 || true
+          dl 17wFLrj-SYz_ur0F53c98HeYBVJmuZKUD v8_root/clips/dhootha_bogus.mp4 || true
+          dl 1YGSOtyhxQpvq7TY0du8wTvbwQWJ8a0Wi v8_root/clips/varun_prank.mp4 || true
+          dl 1Ra-IEWMQ6avjrkzYzjehe7xw4EhCgdcY v8_root/clips/nikhil_3phones.mp4 || true
+          dl 1U2h8lmFh4FWGzQbtQrOPDxtsFJJbPxOK v8_root/clips/smr_parents.mp4 || true
 
-      - name: Render v7 Netflix Chrome Cinema Preview (1080p 60fps)
+          echo "=== Verified v8_root files ==="
+          ls -lh v8_root/
+          ls -lh v8_root/broll_clean/
+          ls -lh v8_root/clips/
+
+      - name: Render v8 Netflix 1-Minute Cinema Preview (1080p 60fps)
         run: |
-          python3 v7_root/master_render_v7_CHROME_CINEMA.py v7_root v7_out/Cringe_Empire_v7_NETFLIX_PREVIEW.mp4
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate -of default=noprint_wrappers=1 v7_out/Cringe_Empire_v7_NETFLIX_PREVIEW.mp4
+          python3 v8_root/master_render_v8_NETFLIX_1MIN.py v8_root v8_out/Cringe_Empire_v8_NETFLIX_1MIN_PREVIEW.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_type,codec_name,width,height,r_frame_rate,sample_rate -of default=noprint_wrappers=1 v8_out/Cringe_Empire_v8_NETFLIX_1MIN_PREVIEW.mp4
 
-      - name: Upload v7 Netflix Cinema Preview Artifact
+      - name: Upload v8 Netflix 1-Min Preview Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Cringe_Empire_v7_NETFLIX_PREVIEW
-          path: v7_out/Cringe_Empire_v7_NETFLIX_PREVIEW.mp4
+          name: Cringe_Empire_v8_NETFLIX_1MIN_PREVIEW
+          path: v8_out/Cringe_Empire_v8_NETFLIX_1MIN_PREVIEW.mp4
           retention-days: 14
