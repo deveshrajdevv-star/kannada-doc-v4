@@ -25,36 +25,23 @@ jobs:
         run: |
           mkdir -p source_videos asset_zips assets/artifacts/file_generation/ttl=63d/output/vo_v4_pro_satire_deep_104x
           gdown --folder "https://drive.google.com/drive/folders/1-jyMzwO5n-OSI0yxAbu5N4OkbHLT4Ci5" -O source_videos --remaining-ok || true
-          python3 - << 'EOF'
-          import os, glob, zipfile, subprocess, gdown
-
-          [invalid URL](id="1rZzeSa3HbBOLkH88zmhhr_4J7tgGWSnX", output="master_render_pipeline_v4.py", quiet=False)
-
-          zips = {
-              "KAGGLE_01A.zip": "15ZP-a9xqVkPLa6BOQr2RI22TTIG4bGUT",
-              "KAGGLE_01B.zip": "1phYa0R6IsTqp4QU9Qvn4VJbYd5m_Hlk6",
-              "KAGGLE_02.zip":  "1tn3tSy-8gxq0im-WzAJnt3Qh5VEYEcz3",
-              "KAGGLE_03.zip":  "1Lf9WBC1SiFQUMv3oZhez5EqOWrj9iDAb",
-              "KAGGLE_04.zip":  "13zSJ7AicBQR_AN1LPfsj7RQ2j20T_QZl",
-              "KAGGLE_05.zip":  "1JEWHm8RvcaqgpLXR_EVWN6k-qxpJMS63",
-              "KAGGLE_06.zip":  "1i1Zi3EU-ZpERp_x0-jn6yXEJBc22Epc4",
-              "KAGGLE_07.zip":  "1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG",
-              "KAGGLE_08.zip":  "1sIK3eY9Qh7gPN6gv4jpTW-xKf_u-0-7t",
-              "KAGGLE_09.zip":  "1g31cqSJErAekSgEpFAsevxx4V6MA81qq",
-          }
-          for name, fid in zips.items():
-              zp = os.path.join("asset_zips", name)
-              [invalid URL](id=fid, output=zp, quiet=False)
-              with zipfile.ZipFile(zp, "r") as zf:
-                  zf.extractall("assets")
-
-          vo_dir = "assets/artifacts/file_generation/ttl=63d/output/vo_v4_pro_satire_deep_104x"
-          for mp3 in sorted(glob.glob("assets/vo_v4/*.mp3")):
-              wav = os.path.join(vo_dir, os.path.basename(mp3).replace(".mp3", ".wav"))
-              [invalid URL](["ffmpeg", "-y", "-i", mp3, "-ar", "48000", "-ac", "2", wav],
-                             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-          print("ALL ASSETS DOWNLOADED AND READY!")
-          EOF
+          gdown "https://drive.google.com/uc?id=1rZzeSa3HbBOLkH88zmhhr_4J7tgGWSnX" -O master_render_pipeline_v4.py
+          gdown "https://drive.google.com/uc?id=15ZP-a9xqVkPLa6BOQr2RI22TTIG4bGUT" -O asset_zips/KAGGLE_01A.zip
+          gdown "https://drive.google.com/uc?id=1phYa0R6IsTqp4QU9Qvn4VJbYd5m_Hlk6" -O asset_zips/KAGGLE_01B.zip
+          gdown "https://drive.google.com/uc?id=1tn3tSy-8gxq0im-WzAJnt3Qh5VEYEcz3" -O asset_zips/KAGGLE_02.zip
+          gdown "https://drive.google.com/uc?id=1Lf9WBC1SiFQUMv3oZhez5EqOWrj9iDAb" -O asset_zips/KAGGLE_03.zip
+          gdown "https://drive.google.com/uc?id=13zSJ7AicBQR_AN1LPfsj7RQ2j20T_QZl" -O asset_zips/KAGGLE_04.zip
+          gdown "https://drive.google.com/uc?id=1JEWHm8RvcaqgpLXR_EVWN6k-qxpJMS63" -O asset_zips/KAGGLE_05.zip
+          gdown "https://drive.google.com/uc?id=1i1Zi3EU-ZpERp_x0-jn6yXEJBc22Epc4" -O asset_zips/KAGGLE_06.zip
+          gdown "https://drive.google.com/uc?id=1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG" -O asset_zips/KAGGLE_07.zip
+          gdown "https://drive.google.com/uc?id=1sIK3eY9Qh7gPN6gv4jpTW-xKf_u-0-7t" -O asset_zips/KAGGLE_08.zip
+          gdown "https://drive.google.com/uc?id=1g31cqSJErAekSgEpFAsevxx4V6MA81qq" -O asset_zips/KAGGLE_09.zip
+          for z in asset_zips/*.zip; do unzip -qo "$z" -d assets; done
+          for f in assets/vo_v4/*.mp3; do
+            base=$(basename "$f" .mp3)
+            ffmpeg -y -i "$f" -ar 48000 -ac 2 "assets/artifacts/file_generation/ttl=63d/output/vo_v4_pro_satire_deep_104x/${base}.wav" >/dev/null 2>&1
+          done
+          echo "ALL ASSETS DOWNLOADED AND READY!"
 
       - name: Render Chapter Shard ${{ matrix.shard }}
         run: |
@@ -62,7 +49,7 @@ jobs:
           if [ "${{ github.event.inputs.render_4k }}" = "true" ]; then
             FLAG="--4k"
           fi
-          python3 master_render_pipeline_[invalid URL] \
+          python3 master_render_pipeline_v4.py \
             --source-videos-dir source_videos \
             --assets-root assets \
             --out-dir render_out \
