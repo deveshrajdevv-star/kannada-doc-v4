@@ -1,179 +1,131 @@
-name: Cringe Empire v18 — BLOCK-LOCKED 19m 04s Crazy Satirical Roast (Zero Mid-Sentence Cuts)
+name: Render V5 90s Live-Motion Investigative Roast (1080p60 • 18 Parallel Runners)
 
 on:
   workflow_dispatch:
+    inputs:
+      fps:
+        description: "Output frame rate"
+        required: false
+        default: "60"
+      target_duration:
+        description: "Target preview duration in seconds"
+        required: false
+        default: "90"
+
+concurrency:
+  group: v5-90s-preview-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  render-acts:
+  prepare_audio_and_timeline:
+    name: "1. Prepare Local-Slang Roast VO, 42-SFX Mix & Timeline"
     runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
     steps:
-      - name: Install Dependencies (FFmpeg, Kannada Fonts, Chromium, Playwright, OpenCV)
+      - uses: actions/checkout@v4
+
+      - name: Install FFmpeg, SoX & Kannada/Forensic Fonts
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-extra unzip curl
-          fc-cache -f -v >/dev/null
-          pip install -q playwright opencv-python-headless
+          sudo apt-get install -y -qq ffmpeg sox libsox-fmt-all fonts-noto-core fonts-jetbrains-mono
+          mkdir -p ~/.local/share/fonts
+          curl -sL "https://github.com/google/fonts/raw/main/ofl/anekkannada/AnekKannada%5Bwdth%2Cwght%5D.ttf" -o ~/.local/share/fonts/AnekKannada.ttf || true
+          curl -sL "https://github.com/google/fonts/raw/main/ofl/balootamma2/BalooTamma2%5Bwght%5D.ttf" -o ~/.local/share/fonts/BalooTamma2.ttf || true
+          curl -sL "https://github.com/google/fonts/raw/main/ofl/bebasneue/BebasNeue-Regular.ttf" -o ~/.local/share/fonts/BebasNeue.ttf || true
+          fc-cache -f
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python & GSAP/Rough.js Dependencies
+        run: |
+          pip install -q edge-tts pillow numpy opencv-python-headless rembg onnxruntime
+          npm install -g gsap roughjs
+
+      - name: Build 90s Roast VO, 42-SFX Master (-14 LUFS) & Live Cinema Engine
+        run: |
+          python3 scripts/render_v5_90s_github.py --stage prepare \
+            --fps "${{ inputs.fps || '60' }}" \
+            --target-duration "${{ inputs.target_duration || '90' }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v5-90s-prepared-bundle
+          path: |
+            build_v5_90s/v5_90s_engine.html
+            build_v5_90s/v5_90s_timeline_sfx.json
+            build_v5_90s/v5_90s_master_audio.wav
+          retention-days: 3
+
+  render_shards:
+    name: "2. Render 1080p60 Shard ${{ matrix.shard }}/18"
+    needs: prepare_audio_and_timeline
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: v5-90s-prepared-bundle
+          path: build_v5_90s
+
+      - name: Install Chromium, Playwright & Fonts
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-jetbrains-mono
+          mkdir -p ~/.local/share/fonts
+          curl -sL "https://github.com/google/fonts/raw/main/ofl/anekkannada/AnekKannada%5Bwdth%2Cwght%5D.ttf" -o ~/.local/share/fonts/AnekKannada.ttf || true
+          curl -sL "https://github.com/google/fonts/raw/main/ofl/balootamma2/BalooTamma2%5Bwght%5D.ttf" -o ~/.local/share/fonts/BalooTamma2.ttf || true
+          curl -sL "https://github.com/google/fonts/raw/main/ofl/bebasneue/BebasNeue-Regular.ttf" -o ~/.local/share/fonts/BebasNeue.ttf || true
+          fc-cache -f
+          pip install -q playwright
           playwright install chromium
 
-      - name: Download Verified Base + v18 Block-Locked Assets from Google Drive
+      - name: Render Native 60fps Shard ${{ matrix.shard }}
         run: |
-          set -e
-          mkdir -p work/clips work/out
-          dl_drive() {
-            local fid="$1"
-            local out="$2"
-            echo "Downloading $out ..."
-            curl -fSL --retry 3 "https://drive.usercontent.google.com/download?id=${fid}&export=download&confirm=t" -o "$out"
-            test -s "$out"
-          }
+          python3 scripts/render_v5_90s_github.py --stage shard \
+            --shard-id "${{ matrix.shard }}" \
+            --total-shards 18 \
+            --fps "${{ inputs.fps || '60' }}"
 
-          # Core verified assets (Devan 9 poses, SFX, Portraits, Hollywood Score, Banni meme, v18 block-locked script + 27 VO MP3 blocks)
-          dl_drive "1G-NMGKQQ3SsAkGCZTQ5pexa2M_Jzk-ee" work/v7_p1.zip
-          dl_drive "1t_bP_DHqt8SVb4gvQs3MzTegU7LD_lUG" work/sfx_p.zip
-          dl_drive "14nvfvjsSSJWZR94hirW1or2Q2GenGvAR" work/v16_d.zip
-          dl_drive "1kIB2SedtkCms7JkBkXVUqYEhYFk8QcYL" work/devan9.zip
-          dl_drive "1uhTJqpcGAKgRd52qvI0-lE9KGb09ent6" work/v18_p1.zip
-          dl_drive "1-O36Lh1wY5r5NCCZZ4aOSMDcFZ9844Am" work/v18_p2.zip
-          dl_drive "1sQb06qjyLN311QUe3XDnDVN0xW0ezEEq" work/v18_p3.zip
-
-          unzip -o -q work/v7_p1.zip -d work/
-          unzip -o -q work/sfx_p.zip -d work/sfx_tmp/
-          mkdir -p work/EARSHOT_FOLEY_SFX
-          find work/sfx_tmp -type f -name "*.wav" -exec cp {} work/EARSHOT_FOLEY_SFX/ \;
-          find work/sfx_tmp -type f -name "*.jpg" -exec cp {} work/ \;
-          unzip -o -q work/v16_d.zip -d work/
-          unzip -o -q work/devan9.zip -d work/
-          unzip -o -q work/v18_p1.zip -d work/
-          unzip -o -q work/v18_p2.zip -d work/
-          unzip -o -q work/v18_p3.zip -d work/
-
-          # Map Hollywood Score filename cleanly to expected path
-          if [ -f work/CringeEmpire_Hollywood_Score.mp3 ] && [ ! -f work/CringeEmpire_Hollywood_Score_Full.mp3 ]; then
-            cp work/CringeEmpire_Hollywood_Score.mp3 work/CringeEmpire_Hollywood_Score_Full.mp3
-          fi
-
-          # Download ONLY the Original YouTube Source Videos & Mixkit 1080p Clips needed for this shard!
-          SHARD="${{ matrix.shard }}"
-          dl_mk() {
-            for id in "$@"; do
-              echo "Downloading Mixkit $id ..."
-              curl -fSL --retry 3 "https://assets.mixkit.co/videos/${id}/${id}-1080.mp4" -o "work/clips/mk_${id}.mp4"
-              test -s "work/clips/mk_${id}.mp4"
-            done
-          }
-
-          case "$SHARD" in
-            0)
-              dl_drive "17wFLrj-SYz_ur0F53c98HeYBVJmuZKUD" work/clips/dhootha_bogus.mp4
-              dl_drive "1o4C9FmZh8Xu0ivBwQ7cs4j3dmMju4QN-" work/clips/sam_views.mp4
-              dl_drive "1ViYHepJZsdz-P6c539k8cnzFpvXRbLDt" work/clips/shravan_truth.mp4
-              dl_drive "1PEPPOvMkBBi86sp597X2DKpB3c2TGfVT" work/clips/dhootha_stop.mp4
-              dl_mk 924 40640 18296 4433
-              ;;
-            1)
-              dl_drive "14YCWcx3NQWHlbS9nDJfeuGA9wxHSL-88" work/clips/drbro_lake.mp4
-              dl_drive "17wFLrj-SYz_ur0F53c98HeYBVJmuZKUD" work/clips/dhootha_bogus.mp4
-              dl_mk 2374 41180 924 40640
-              ;;
-            2)
-              dl_drive "1VRrT6jVvUqAKjAA-zBLku_9crUEdGDLq" work/clips/sam_shock.mp4
-              dl_drive "1YGSOtyhxQpvq7TY0du8wTvbwQWJ8a0Wi" work/clips/varun_prank.mp4
-              dl_drive "1ojwzFTXjbl0g9AeQQBRXiBXkK06DGESr" work/clips/nikhil_emotional.mp4
-              dl_drive "1gxaffsUdglpZw_v_hKlTEI2xsJzXjjym" work/clips/nikhil_mane.mp4
-              dl_drive "1Ra-IEWMQ6avjrkzYzjehe7xw4EhCgdcY" work/clips/nikhil_3phones.mp4
-              dl_drive "1U2h8lmFh4FWGzQbtQrOPDxtsFJJbPxOK" work/clips/smr_parents.mp4
-              dl_drive "1PEPPOvMkBBi86sp597X2DKpB3c2TGfVT" work/clips/dhootha_stop.mp4
-              dl_mk 4550 4401 4915 41638
-              ;;
-            3)
-              dl_drive "16NrK6gVntR_9YSLv_nK-2Xl7pe4J8lDx" work/clips/shravan_6cars.mp4
-              dl_drive "17wFLrj-SYz_ur0F53c98HeYBVJmuZKUD" work/clips/dhootha_bogus.mp4
-              dl_drive "1frmz1VjdkgaVAIBHBV28VTXpIc72qGUp" work/clips/shravan_side.mp4
-              dl_drive "16waKhIrJXeOBlsyYXEIqFmWdonq0qz29" work/clips/drbro_satyameva.mp4
-              dl_mk 18296 52427 64 308
-              ;;
-            4)
-              dl_drive "1o4C9FmZh8Xu0ivBwQ7cs4j3dmMju4QN-" work/clips/sam_views.mp4
-              dl_drive "1S-MJ6QwHe-lVe8TbsK8E6iwhIUetdqlq" work/clips/dhootha_end.mp4
-              dl_mk 4401 4809 41180 50438
-              ;;
-            5)
-              dl_drive "1PEPPOvMkBBi86sp597X2DKpB3c2TGfVT" work/clips/dhootha_stop.mp4
-              dl_mk 4433 41638 4915 1781
-              ;;
-            6)
-              dl_drive "1o4C9FmZh8Xu0ivBwQ7cs4j3dmMju4QN-" work/clips/sam_views.mp4
-              dl_mk 2374 40640 308 4809
-              ;;
-            7)
-              dl_drive "17wFLrj-SYz_ur0F53c98HeYBVJmuZKUD" work/clips/dhootha_bogus.mp4
-              dl_mk 50438 64 52427 924
-              ;;
-          esac
-
-          # Pre-flight verification
-          for req in \
-            "work/master_render_v18_BLOCK_LOCKED.py" \
-            "work/vo_v18_${SHARD}A.mp3" \
-            "work/CringeEmpire_Hollywood_Score_Full.mp3" \
-            "work/banni_banni_1rep.mp4" \
-            "work/EARSHOT_FOLEY_SFX/bass_slam.wav" \
-            "work/EARSHOT_FOLEY_SFX/riser.wav" \
-            "work/01_DrBro_HD.jpg" \
-            "work/devan_all/devan_01_sad.jpg" \
-            "work/devan_all/devan_09_thinking.jpg"; do
-            test -s "$req" || { echo "MISSING REQUIRED FILE: $req"; exit 1; }
-          done
-          echo "PRE-FLIGHT PASS FOR v18 BLOCK-LOCKED ACT $SHARD"
-
-      - name: Render Act ${{ matrix.shard }} (Block-Locked 1080p60, Zero Mid-Sentence Cuts)
-        run: |
-          python3 work/master_render_v18_BLOCK_LOCKED.py work ${{ matrix.shard }} work/out/act_${{ matrix.shard }}.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 work/out/act_${{ matrix.shard }}.mp4
-
-      - name: Upload Act ${{ matrix.shard }} Shard
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: cringe-v18-act-${{ matrix.shard }}
-          path: work/out/act_${{ matrix.shard }}.mp4
-          retention-days: 7
+          name: v5-90s-shard-${{ matrix.shard }}
+          path: build_v5_90s/shards/shard_${{ matrix.shard }}.mp4
+          retention-days: 1
 
-  merge-final:
-    needs: render-acts
+  assemble_and_qc:
+    name: "3. Assemble 90s Master & Forensic 20-Frame QC"
+    needs: render_shards
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     steps:
-      - name: Install FFmpeg
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+      - uses: actions/checkout@v4
 
-      - name: Download All 8 Rendered Acts
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          pattern: cringe-v18-act-*
-          path: shards
-          merge-multiple: true
+          path: build_v5_90s/artifacts
 
-      - name: Concatenate Full 19m 04s Block-Locked Documentary
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Concatenate Shards, Mux 48kHz Audio & Run QC
         run: |
-          rm -f concat.txt
-          for i in 0 1 2 3 4 5 6 7; do
-            test -s "shards/act_${i}.mp4"
-            echo "file '$(pwd)/shards/act_${i}.mp4'" >> concat.txt
+          mkdir -p build_v5_90s/shards
+          cp build_v5_90s/artifacts/v5-90s-prepared-bundle/* build_v5_90s/
+          for i in $(seq 0 17); do
+            cp "build_v5_90s/artifacts/v5-90s-shard-${i}/shard_${i}.mp4" "build_v5_90s/shards/shard_${i}.mp4"
           done
-          ffmpeg -y -f concat -safe 0 -i concat.txt -c copy -movflags +faststart CringeEmpire_v18_19MIN_BLOCK_LOCKED_1080p60.mp4
-          ls -lh CringeEmpire_v18_19MIN_BLOCK_LOCKED_1080p60.mp4
-          ffprobe -v error -show_entries format=duration,size -of default=noprint_wrappers=1 CringeEmpire_v18_19MIN_BLOCK_LOCKED_1080p60.mp4
+          python3 scripts/render_v5_90s_github.py --stage assemble --total-shards 18
 
-      - name: Upload Final 19-Minute Block-Locked Documentary
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
-          name: CringeEmpire_v18_19MIN_BLOCK_LOCKED_1080p60
-          path: CringeEmpire_v18_19MIN_BLOCK_LOCKED_1080p60.mp4
+          name: V5_90s_Roast_Master_Package
+          path: |
+            build_v5_90s/V5_90s_Roast_Synced_1080p60.mp4
+            build_v5_90s/v5_90s_timeline_sfx.json
+            build_v5_90s/v5_90s_qc_20frame_audit.jpg
+            build_v5_90s/v5_90s_qc_report.json
           retention-days: 14
